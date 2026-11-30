@@ -1,6 +1,7 @@
 #include "terreno.h"
 #include <fstream>
 
+// Start with no matrix, then allocate it
 Terreno::Terreno(int n) {
     matriz = nullptr;
     n_tamanho = 0;
@@ -13,9 +14,11 @@ Terreno::~Terreno() {
 }
 
 void Terreno::alocarMatriz(int n) {
+    // Size is 2^n + 1 (shifting 1 left n times gives 2^n)
     n_tamanho = n;
     tamanhoReal = std::pow(2, n_tamanho) + 1;
     matriz = new double*[tamanhoReal];
+    // The trailing () sets every altitude to 0.0
     for (int i = 0; i < tamanhoReal; i++) {
         matriz[i] = new double[tamanhoReal];
     }
@@ -28,6 +31,7 @@ void Terreno::alocarMatriz(int n) {
 
 void Terreno::liberarMatriz() {
     if (matriz == nullptr) return;
+    // Free each row first, then the array of rows
     for (int i = 0; i < tamanhoReal; i++) {
         delete[] matriz[i];
     }
@@ -35,13 +39,14 @@ void Terreno::liberarMatriz() {
     matriz = nullptr;
 }
 
-
+// Random value between -amp and +amp
 double deslocamento(double amp) {
     return ((double)std::rand() / RAND_MAX * 2.0 - 1.0) * amp;
 }
 
 void Terreno::diamond(int passo, double amplitude) {
     int meio = passo / 2;
+    // For each square, the center is the average of its 4 corners plus a random offset
     for (int y = 0; y < tamanhoReal - 1; y += passo) {
         for (int x = 0; x < tamanhoReal - 1; x += passo) {
             double media = (matriz[y][x]
@@ -56,11 +61,12 @@ void Terreno::diamond(int passo, double amplitude) {
 void Terreno::square(int passo, double amplitude) {
     int meio = passo / 2;
     for (int y = 0; y < tamanhoReal; y += meio) {
+        // Alternate rows start at column meio or 0, so only the edge midpoints are visited
         int xInicial = ((y / meio) % 2 == 0) ? meio : 0;
         for (int x = xInicial; x < tamanhoReal; x += passo) {
             double soma = 0.0;
             int cont = 0;
-
+            // Use only the neighbors (up, down, left, right) that are inside the map
             if (y - meio >= 0) {
                 soma += matriz[y - meio][x];
                 cont++;
@@ -84,7 +90,7 @@ void Terreno::square(int passo, double amplitude) {
 }
 
 void Terreno::gerarMatriz(int n, double rugosidade) {
-    // Se n mudou, realoca a matriz. Caso contrário, apenas limpa os valores.
+    // If it hasn't changed, reallocate the matrix. Otherwise, simply clear the values.
     if (n != n_tamanho || matriz == nullptr) {
         liberarMatriz();
         alocarMatriz(n);
@@ -96,10 +102,10 @@ void Terreno::gerarMatriz(int n, double rugosidade) {
         }
     }
 
-    // Rugosidade 0.0 significa sem deslocamento algum (conforme especificação).
+    // Roughness 0.0 means no displacement whatsoever (as per specification).
     double amplitude = (rugosidade == 0.0) ? 0.0 : 1.0;
 
-    // Define os quatro cantos com valores iniciais aleatórios.
+    // Set the four corners to random initial values.
     matriz[0][0] = deslocamento(amplitude);
     matriz[0][tamanhoReal - 1] = deslocamento(amplitude);
     matriz[tamanhoReal - 1][0] = deslocamento(amplitude);
@@ -111,12 +117,13 @@ void Terreno::gerarMatriz(int n, double rugosidade) {
         square(passo, amplitude);
 
         passo /= 2;
-        // Conforme a especificação: fator 0.5 faz o deslocamento cair pela metade.
+        // According to the specification, a factor of 0.5 reduces the displacement by half.
         amplitude *= rugosidade;
     }
 }
 
 double Terreno::obterAltitude(int lin, int col) {
+    // 0 for positions outside the map
     if (lin < 0 || lin >= tamanhoReal || col < 0 || col >= tamanhoReal) {
         return 0.0;
     }
@@ -124,12 +131,67 @@ double Terreno::obterAltitude(int lin, int col) {
 }
 
 int Terreno::obterLargura() {
+    // Number of columns
     return tamanhoReal;
 }
 
 int Terreno::obterProfundidade() {
+    // Number of rows
     return tamanhoReal;
 }
 
+bool Terreno::salvarMatriz(std::string nomeArquivo){
+    // Create the file; if it can't be opened, stop
+    std::ofstream arquivo(nomeArquivo);
+    if (!arquivo.is_open()) {
+        return false;
+    }
+    // First line: number of rows and columns
+    arquivo << tamanhoReal << " " << tamanhoReal << "\n";
 
+    // Write the altitudes, one matrix row per line
+    for (int i = 0; i < tamanhoReal; i++) {
+        for (int j = 0; j < tamanhoReal; j++) {
+            arquivo << matriz[i][j] << " ";
+        }
+        arquivo << "\n";
+    }
 
+    // Saved successfully
+    return true;
+}
+
+bool Terreno::lerMatriz(std::string nomeArquivo) {
+    // Open the file; if it can't be opened, stop
+    std::ifstream arquivo(nomeArquivo);
+    if (!arquivo.is_open()) {
+        return false;
+    }
+    // Read the dimensions from the first line
+    int linhas = 0, colunas = 0;
+    arquivo >> linhas >> colunas;
+
+    // Find n such that 2^n + 1 equals the number of rows
+    int n = 1;
+    while (std::pow(2, n) + 1 < linhas) {
+        n++;
+    }
+    // Invalid if the size is not 2^n + 1 or the matrix is not square
+    if (std::pow(2, n) + 1 != linhas || linhas != colunas) {
+        return false;
+    }
+    
+    // Replace the old matrix by a new one with the file's size
+    liberarMatriz();
+    alocarMatriz(n);
+
+    // Read the altitudes, one matrix row at a time
+    for (int i = 0; i < tamanhoReal; i++) {
+        for (int j = 0; j < tamanhoReal; j++) {
+            arquivo >> matriz[i][j];
+        }
+    }
+
+    // Read successfully
+    return true;
+}
