@@ -11,11 +11,11 @@ private:
     int tamanhoReal;
     double** matriz;
 
-   // Allocate a (2^n + 1) x (2^n + 1) matrix with every altitude set to 0
-    void alocarMatriz(int n);
 
-    // Free the matrix memory
-    void liberarMatriz();
+    
+
+
+    
 
 public:
 
@@ -24,10 +24,12 @@ public:
 
     // Free the memory allocated by the terrain
     ~Terreno();
-
-
+   // Allocate a (2^n + 1) x (2^n + 1) matrix with every altitude set to 0
     void alocarMatriz(int n);
-    void liberarMatriz ();
+
+    // Free the matrix memory
+    void liberarMatriz();
+    
 
     // Generate the altitudes with Diamond-Square, discarding the old content
     // rugosidade scales the random offset each iteration (0.0 means no offset)
