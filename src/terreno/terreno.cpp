@@ -195,3 +195,49 @@ bool Terreno::lerMatriz(std::string nomeArquivo) {
     // Read successfully
     return true;
 }
+Imagem Terreno::criarImagem(Paleta& paleta){//cria a imagem pra ser salva em ppm no main
+    double max_alt = matriz[0][0];
+    double min_alt = matriz[0][0];
+    for(int i = 0; i < tamanhoReal; i++){
+        for(int j = 0; j < tamanhoReal;j++){//verifica qual é a maior e a menor altura da matriz
+            if(matriz[i][j] < min_alt){
+                min_alt = matriz[i][j];
+            }
+            if(matriz[i][j] > max_alt){
+                max_alt = matriz[i][j];
+            }
+        }
+    }
+    Imagem img(obterLargura(),obterProfundidade());//criamos a imagem vazia por enquanto
+    for(int i = 0; i < tamanhoReal; i++){
+        for(int j = 0; j < tamanhoReal; j++){
+            double t;//"posicao" daquela altura na paleta
+            double h = matriz[i][j];
+            if(max_alt == min_alt){
+                t = 0;
+            }else{
+                t = (h - min_alt)/(max_alt - min_alt);
+            }
+            int q = paleta.obterQuantidade();//verificando que o indice daquela altura está dentro da paleta
+            int indice = (int)(t*(q-1));
+            if(indice > q - 1){
+                indice = q - 1;
+
+            }
+            if(indice < 0){
+                indice = 0;
+            }
+            img.definePixel(j,i,paleta.obterCor(indice));//criar o pixel com aquela cor e colocar na matriz
+            if ( i > 0 && j > 0 && matriz[i][j] < matriz[i-1][j-1]){//aplicando o sombreamento
+                Pixel a_sombrear = img.obterPixel(j,i);
+                a_sombrear.r = (a_sombrear.r) * 0.5;
+                a_sombrear.g = (a_sombrear.g) * 0.5;
+                a_sombrear.b = (a_sombrear.b) * 0.5;
+                img.definePixel(j,i,a_sombrear);
+
+            }
+        }
+    }
+    return img;
+    
+}

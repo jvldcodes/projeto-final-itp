@@ -81,6 +81,16 @@ public:
      */
     bool salvarPPM(std::string nomeArquivo);
 
+    /**
+     * Construtor de movimento: transfere os dados de outra imagem.
+     */
+    Imagem(Imagem&& outro) noexcept;
+
+    /**
+     * Atribuição por movimento: transfere os dados de outra imagem.
+     */
+    Imagem& operator=(Imagem&& outro) noexcept;
+
 };
 
 // Lembre-se de:

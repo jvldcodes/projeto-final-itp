@@ -2,6 +2,8 @@
 #include <cmath>
 #include <cstdlib>
 #include <string>
+#include "../paleta/paleta.h"
+#include "../imagem/imagem.h"
 
 // Terrain stored as a square matrix of altitudes (2^N + 1 rows and columns),
 // generated with the Diamond-Square algorithm
@@ -56,4 +58,6 @@ public:
     // Read a file in the format of salvarMatriz and reallocate the matrix to its size
     // Returns false if the file can't be read or the size is not 2^N + 1
     bool lerMatriz(std::string nomeArquivo);
+
+    Imagem criarImagem(Paleta& paleta);
 };

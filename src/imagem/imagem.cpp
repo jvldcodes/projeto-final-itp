@@ -26,6 +26,9 @@ Imagem::Imagem(int largura, int altura){
 
 Imagem::~Imagem(){
     // Give the allocated memory back
+    if (matrizPixeis == nullptr) {
+        return;
+    }
     for(int i = 0; i < larguraMatriz; i++){
         delete[] matrizPixeis[i];
     }
@@ -114,4 +117,37 @@ bool Imagem::salvarPPM(const std::string nomeArquivo){
 
     // Saved successfully
     return true;
+}
+
+Imagem::Imagem(Imagem&& outro) noexcept
+    : larguraMatriz(outro.larguraMatriz),
+      alturaMatriz(outro.alturaMatriz),
+      matrizPixeis(outro.matrizPixeis) {
+    // Deixa o objeto movido em estado seguro
+    outro.larguraMatriz = 0;
+    outro.alturaMatriz = 0;
+    outro.matrizPixeis = nullptr;
+}
+
+Imagem& Imagem::operator=(Imagem&& outro) noexcept {
+    if (this != &outro) {
+        // Libera os dados atuais
+        if (matrizPixeis != nullptr) {
+            for (int i = 0; i < larguraMatriz; i++) {
+                delete[] matrizPixeis[i];
+            }
+            delete[] matrizPixeis;
+        }
+
+        // Rouba os dados do outro
+        larguraMatriz = outro.larguraMatriz;
+        alturaMatriz = outro.alturaMatriz;
+        matrizPixeis = outro.matrizPixeis;
+
+        // Deixa o outro em estado seguro
+        outro.larguraMatriz = 0;
+        outro.alturaMatriz = 0;
+        outro.matrizPixeis = nullptr;
+    }
+    return *this;
 }
