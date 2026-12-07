@@ -32,7 +32,7 @@ int main() {
         return 1;
     }
 
-    // Gera o terreno e cria a imagem (a função retorna o objeto)
+    // Gera o terreno e cria a imagem
     Terreno terreno(n);
     terreno.gerarMatriz(n, 0.5);
     Imagem img = terreno.criarImagem(paleta);
